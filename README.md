@@ -1,9 +1,19 @@
 # Zoom Chat Archive
 
-A macOS menu-bar app that preserves every version of Zoom's `meeting_saved_new_chat.txt`
-it observes, so chat content removed from a later export is never lost from the archive.
+Zoom Chat Archive keeps the versions of `meeting_saved_new_chat.txt` that it observes on your Mac.
 
-Design, schema, algorithms and test plan: [docs/DESIGN.md](docs/DESIGN.md).
+## Quick start
+
+Obtain permission to retain meeting messages. Follow the build instructions below. Choose a test folder and grant Documents access when prompted.
+
+## Features
+
+- **Folders.** Choose which Zoom folders to watch.
+- **Archive.** Compare observed versions of a saved chat.
+
+## Usage notes
+
+The app can only archive versions it observes. Protect the archive because it can contain messages removed from later exports.
 
 ## Build & run
 
@@ -35,15 +45,6 @@ zca status  [--archive DIR]                  list meetings
 
 Don't run the CLI and the app against the same archive at once. A lock file refuses a
 second writer.
-
-## Layout
-
-```
-Sources/ArchiveCore      engine, parser, analysis, SQLite index, watcher, verifier (no UI)
-Sources/ZoomChatArchive  menu-bar app (AppKit status item + SwiftUI windows)
-Sources/zca              command-line tool
-Tests/ArchiveCoreTests   unit + end-to-end simulation tests
-```
 
 ## Known limitations (v1)
 
