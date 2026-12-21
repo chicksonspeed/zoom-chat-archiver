@@ -1,0 +1,11 @@
+
+# Keep meeting data local at every depth
+[Mm][Ee][Ee][Tt][Ii][Nn][Gg][Ss]/
+.index/
+.build/
+build/
+.env
+.env.*
+*.sqlite*
+*.db
+*.log
