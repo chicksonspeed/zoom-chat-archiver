@@ -1,49 +1,51 @@
 # Zoom Chat Archive
 
-A macOS menu-bar app that preserves every version of Zoom's `meeting_saved_new_chat.txt`
-it observes, so chat content removed from a later export is never lost from the archive.
+Zoom Chat Archive keeps the versions of `meeting_saved_new_chat.txt` that it observes on your Mac.
 
-Design, schema, algorithms and test plan: [docs/DESIGN.md](docs/DESIGN.md).
+## Quick start
 
-## Build & run
+Obtain permission to retain meeting messages. Follow the build instructions below. Choose a test folder and grant Documents access when prompted.
 
-```bash
-./scripts/build-app.sh
+## Features
+
+- **Folders.** Choose which Zoom folders to watch.
+- **Archive.** Compare observed versions of a saved chat.
+
+## Usage notes
+
+The app can only archive versions it observes. Protect the archive because it can contain messages removed from later exports.
+
+## Build and run
+
+Use macOS 13 or later and Swift 5.10 or later. Run these commands from the repository root.
+
+```zsh
+swift build --product ZoomChatArchive
+swift build --product zca
+.build/debug/ZoomChatArchive
 ```
 
-This produces `build/Zoom Chat Archive.app` (ad-hoc signed) and `build/zca` (CLI).
-Move the app to `/Applications` (required for "Start at login") and open it. On first
-launch it explains what it does, lets you pick the folders, and asks for Documents access.
+On first launch, choose your test folders. Grant access to Documents if macOS asks. Quit the app before using the CLI on the same archive.
+
+The packaging script expects `Resources/Info.plist`, which is missing from this checkout. The Swift commands build standalone executables. Start at login requires an app bundle.
 
 ## Tests
 
-```bash
+```zsh
 swift test
 ```
 
-The 34 tests cover the parser, analysis, engine, crash recovery, tamper detection, and
-real-FSEvents simulations of Zoom repeatedly overwriting the chat file.
-
 ## CLI
 
-```
-zca import  [--source DIR] [--archive DIR]   archive everything on disk now
-zca watch   [--source DIR] [--archive DIR]   archive continuously
-zca verify  [--archive DIR]                  integrity check
-zca status  [--archive DIR]                  list meetings
+Use a test folder with saved Zoom chat exports. The following example imports the files, lists archived meetings and checks archive integrity.
+
+```zsh
+.build/debug/zca import --source Demo --archive Archive
+.build/debug/zca status --archive Archive
+.build/debug/zca verify --archive Archive
 ```
 
-Don't run the CLI and the app against the same archive at once. A lock file refuses a
-second writer.
-
-## Layout
-
-```
-Sources/ArchiveCore      engine, parser, analysis, SQLite index, watcher, verifier (no UI)
-Sources/ZoomChatArchive  menu-bar app (AppKit status item + SwiftUI windows)
-Sources/zca              command-line tool
-Tests/ArchiveCoreTests   unit + end-to-end simulation tests
-```
+To monitor the folder for changes, run `.build/debug/zca watch --source Demo --archive Archive`. Press Control-C to stop.
 
 ## Known limitations (v1)
 
